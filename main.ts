@@ -31,3 +31,13 @@ const bytes = statSync(target).size;
 if (bytes === 0 || bytes > 1048576) {
   throw new Error(`entry.png must be 1..1048576 bytes, got ${bytes}`);
 }
+
+// The bounty asks for a 1024x1024 front page: read the PNG IHDR chunk
+// (width at bytes 16..20, height at bytes 20..24, big-endian) and refuse
+// anything of a different size, so a wrong-sized image can never pass.
+const header = readFileSync(target);
+const width = header.readUInt32BE(16);
+const height = header.readUInt32BE(20);
+if (width !== 1024 || height !== 1024) {
+  throw new Error(`entry.png must be 1024x1024, got ${width}x${height}`);
+}
